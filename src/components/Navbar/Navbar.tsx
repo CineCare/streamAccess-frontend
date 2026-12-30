@@ -46,7 +46,7 @@ const Navbar: React.FC = () => {
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   //essai WS
-  const { ioClose, socket } = useIoSocket() as IoProvider;
+  const { socket } = useIoSocket() as IoProvider;
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [themeDrawerOpen, setThemeDrawerOpen] = useState(false);
@@ -111,9 +111,8 @@ const Navbar: React.FC = () => {
       socket.off('movies');
       socket.off('users');
       socket.off('team');
-      ioClose();
     }
-  })
+  }, [socket])
 
   return (
     <AppBar position="sticky">

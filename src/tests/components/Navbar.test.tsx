@@ -11,8 +11,7 @@ import { IoProvider } from "../../interfaces/IIoProvider";
 
 // Faux WebSocket : aucune connexion réelle pendant les tests
 const io = {
-	socket: { on: vi.fn(), off: vi.fn() },
-	ioClose: vi.fn(),
+	socket: { on: vi.fn(), off: vi.fn(), disconnect: vi.fn(), close: vi.fn() },
 } as unknown as IoProvider;
 
 describe("Navbar", () => {
@@ -67,5 +66,26 @@ describe("Navbar", () => {
 
 		expect(screen.getByText("Standard")).toBeInTheDocument();
 		expect(screen.getByText("Doux")).toBeInTheDocument();
+	});
+
+	it("garde la connexion temps réel quand la barre se réaffiche", () => {
+		const { unmount } = render(
+			<Provider store={store}>
+				<IoSocketContext.Provider value={io}>
+					<BrowserRouter>
+						<Navbar />
+					</BrowserRouter>
+				</IoSocketContext.Provider>
+			</Provider>
+		);
+		vi.mocked(io.socket.off).mockClear();
+
+		fireEvent.click(screen.getByTestId("user-avatar"));
+		expect(io.socket.off).not.toHaveBeenCalled();
+
+		unmount();
+		expect(io.socket.off).toHaveBeenCalledWith("welcome");
+		expect(io.socket.disconnect).not.toHaveBeenCalled();
+		expect(io.socket.close).not.toHaveBeenCalled();
 	});
 });

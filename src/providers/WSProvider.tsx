@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useMemo, useState } from "react";
 import socketIOClient from "socket.io-client";
 import IoSocketContext from "../contexts/IoSocketContext";
 
@@ -6,23 +6,31 @@ type IoSocketProviderProps = {
     children: ReactNode;
 };
 
+const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:3100";
+
 function WSProvider({ children }: IoSocketProviderProps) {
-    const ioUrl = "https://streamaccess-dev-backend.codevert.org/events";
-    const socket = socketIOClient(ioUrl, { extraHeaders: { Authorization: `Bearer ${localStorage.getItem('accessToken')}` } });
+    // Une seule connexion, gardée tant que l'utilisateur reste dans l'espace connecté
+    const [socket] = useState(() =>
+        socketIOClient(`${backendUrl}/events`, {
+            autoConnect: false,
+            extraHeaders: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` },
+        })
+    );
 
-    function ioClose() {
-        socket.close();
-    }
+    useEffect(() => {
+        socket.connect();
+        return () => {
+            socket.disconnect();
+        };
+    }, [socket]);
 
-    const value = {
-        socket,
-        ioClose,
-    }
+    const value = useMemo(() => ({ socket }), [socket]);
 
     return (
         <IoSocketContext.Provider value={value}>
             {children}
-        </IoSocketContext.Provider>)
+        </IoSocketContext.Provider>
+    );
 }
 
 export default WSProvider;
