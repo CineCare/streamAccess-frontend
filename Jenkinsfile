@@ -54,6 +54,44 @@ pipeline {
             }
         }
 
+        stage('test') {
+            steps {
+                echo 'performing test...'
+                sh '''
+                    npm run test:cov
+                '''
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'test-results/test-results.xml'
+                }
+            }
+        }
+
+        stage('SonarQube analysis') {
+            steps {
+                script {
+                    scannerHome = tool 'SonarQubeScanner'
+                }
+                withSonarQubeEnv('StreamAccessFrontSonarQube') {
+                    sh "${scannerHome}/bin/sonar-scanner"
+                }
+            }
+        }
+
+        stage('Sonar Quality Gate') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    script {
+                        def qg = waitForQualityGate()
+                        if(qg.status == 'ERROR') {
+                            unstable('Quality gate failed')
+                        }
+                    }
+                }
+            }
+        }
+
         stage('build') {
             steps {
                 echo 'performing build'

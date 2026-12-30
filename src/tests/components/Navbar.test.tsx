@@ -5,13 +5,25 @@ import Navbar from "../../components/Navbar/Navbar";
 import store  from "../../providers/store";
 import "@testing-library/jest-dom"; // Ajout de cette ligne
 
+import { vi } from "vitest";
+import IoSocketContext from "../../contexts/IoSocketContext";
+import { IoProvider } from "../../interfaces/IIoProvider";
+
+// Faux WebSocket : aucune connexion réelle pendant les tests
+const io = {
+	socket: { on: vi.fn(), off: vi.fn() },
+	ioClose: vi.fn(),
+} as unknown as IoProvider;
+
 describe("Navbar", () => {
 	it("affiche le logo et le titre", () => {
 		render(
 			<Provider store={store}>
-				<BrowserRouter>
-					<Navbar />
-				</BrowserRouter>
+				<IoSocketContext.Provider value={io}>
+					<BrowserRouter>
+						<Navbar />
+					</BrowserRouter>
+				</IoSocketContext.Provider>
 			</Provider>
 		);
 
@@ -22,9 +34,11 @@ describe("Navbar", () => {
 	it("ouvre le menu utilisateur au clic sur l'avatar", () => {
 		render(
 			<Provider store={store}>
-				<BrowserRouter>
-					<Navbar />
-				</BrowserRouter>
+				<IoSocketContext.Provider value={io}>
+					<BrowserRouter>
+						<Navbar />
+					</BrowserRouter>
+				</IoSocketContext.Provider>
 			</Provider>
 		);
 
@@ -40,9 +54,11 @@ describe("Navbar", () => {
 	it("ouvre le sélecteur de thème au clic sur l'icône de palette", () => {
 		render(
 			<Provider store={store}>
-				<BrowserRouter>
-					<Navbar />
-				</BrowserRouter>
+				<IoSocketContext.Provider value={io}>
+					<BrowserRouter>
+						<Navbar />
+					</BrowserRouter>
+				</IoSocketContext.Provider>
 			</Provider>
 		);
 
