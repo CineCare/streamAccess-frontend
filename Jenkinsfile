@@ -86,7 +86,7 @@ pipeline {
 
         stage('build & push docker image') {
             when {
-                expression { env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'dev'}
+                expression { env.BRANCH_NAME == 'dev' } // la production utilise dev
             }
             steps {
                 //connect to docker hub, build image and push to registry
@@ -100,7 +100,7 @@ pipeline {
 
         stage('Update stack portainer') {
             when {
-                expression { env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'dev'}
+                expression { env.BRANCH_NAME == 'dev' } // la production utilise dev
             }
             steps {
                 //stop and restart portainer stack via api
